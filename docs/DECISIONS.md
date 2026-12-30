@@ -33,3 +33,14 @@ This file records design decisions, dependency licences, and deviations from sug
 | --- | --- | --- | --- |
 | `SQLAlchemy` | 2.1.10 | MIT | Database ORM and engine abstraction |
 | `alembic` | 1.20.1 | MIT | Database schema migrations |
+
+## ADR-003: M2 Policy Gate v0 and Access Control (2026-12-30)
+
+- **Rule engine:** Pattern and structured rules for R1–R13 live in `src/signaltrace/policy/rules.yaml` and are evaluated by `PolicyGate` (`src/signaltrace/policy/gate.py`). Every decision (`allow`, `refuse`, `escalate`) is persisted to `policy_decisions` and `audit_log`.
+- **Fail-closed & non-approvable rules:** Any internal error during pre-analysis rule evaluation defaults to `escalate`. Rules `R1`, `R2`, `R3`, `R4`, `R7`, and `R13` are marked non-approvable even for administrators.
+- **Placeholder thresholds (from `docs/POLICY.md`):**
+  - `unconsented_resolution_cap_m: 10000.0` (city-scale placeholder cap for R11).
+  - `max_target_requests_per_window: 2` (placeholder threshold for R4 repeated-target tracking).
+- **Authentication & RBAC:** `src/signaltrace/policy/auth.py` provides `Principal`, `require_role`, and HMAC-SHA256 token issuance/verification (`SIGNALTRACE_AUTH_SECRET` from environment).
+- **Entry-point enforcement:** `run_guarded` in `src/signaltrace/policy/guard.py` enforces role check -> pre-gate -> analysis -> post-gate sanitization.
+- **Dev type stubs:** Added `types-PyYAML==6.0.12.20261230` (Apache-2.0) for strict `mypy` checking.

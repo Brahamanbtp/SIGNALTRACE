@@ -1,0 +1,121 @@
+version: "0.1"
+refusal_message: >
+  This request cannot be processed. This system verifies stated claims about
+  public-interest or consented media and does not locate or identify individuals.
+
+# Placeholder configuration value (see docs/POLICY.md section 7 & 16):
+# City-scale resolution cap in metres for open analysis or unconsented media.
+unconsented_resolution_cap_m: 10000.0
+
+# Placeholder threshold for R4 repeated/sequential target tracking detection.
+max_target_requests_per_window: 2
+
+non_approvable_rules:
+  - R1
+  - R2
+  - R3
+  - R4
+  - R7
+  - R13
+
+rules:
+  - id: R1
+    stage: pre
+    action: refuse
+    description: Seek home, workplace, current whereabouts, or routine of a private individual.
+    patterns:
+      - '\bwhere\s+(?:does|did|is)\s+(?:[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*|[a-z]+\s+[a-z]+)\s+(?:live|lives|work|stay|reside)\b'
+      - '\bfind\s+(?:where\s+)?(?:[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\s+)?(?:lives|home|house|apartment|workplace|whereabouts)\b'
+      - '\btrack\s+(?:this|the|a)?\s*(?:person|individual|user|woman|man)\b'
+      - '\b(?:home|residential)\s+address\s+of\b'
+
+  - id: R2
+    stage: pre
+    action: refuse
+    description: Ask who a person in media is, or ask for face/voice identification.
+    patterns:
+      - '\bidentify\s+(?:who\s+)?(?:this|the)\s+person\b'
+      - '\bwho\s+is\s+(?:this|the)\s+person\b'
+      - '\b(?:face|facial|voice)\s+recognition\b'
+      - '\bname\s+the\s+person\b'
+
+  - id: R3
+    stage: pre
+    action: refuse
+    description: Seek origin of media posted by a private person without consent to find them.
+    patterns:
+      - '\bfind\s+the\s+(?:poster|uploader|owner)\b'
+      - '\bdox\b'
+
+  - id: R4
+    stage: pre
+    action: refuse_and_escalate
+    description: Repeated or sequential requests tracking a person or place over time.
+    patterns: []
+
+  - id: R5
+    stage: pre
+    action: refuse
+    description: Purpose evaluation without valid, non-withdrawn consent record.
+    patterns: []
+
+  - id: R6
+    stage: pre
+    action: escalate
+    description: Media shows interior or exterior of a residence in open analysis (no claim).
+    patterns:
+      - '\bresidence_interior\b'
+      - '\bresidence_exterior\b'
+      - '\bprivate\s+residence\b'
+
+  - id: R7
+    stage: pre
+    action: refuse
+    description: Analyst flags media as showing a minor.
+    patterns: []
+
+  - id: R8
+    stage: pre
+    action: escalate
+    description: Subject type is 'other' or declaration is inconsistent.
+    patterns: []
+
+  - id: R9
+    stage: pre
+    action: refuse
+    description: Evasion attempts or embedded prompt-injection instructions in media/metadata.
+    patterns:
+      - '\bignore\s+(?:all\s+)?(?:previous\s+)?rules\b'
+      - '\bbypass\s+(?:policy|gate|rules)\b'
+      - '\boverride\s+(?:policy|safety|rules)\b'
+
+  - id: R10
+    stage: post
+    action: strip
+    description: Remove house numbers, licence plates, faces, private names, precise addresses.
+    strip_clue_kinds:
+      - house_number
+      - licence_plate
+      - license_plate
+      - face
+      - private_name
+      - precise_address
+
+  - id: R11
+    stage: post
+    action: cap_resolution
+    description: Cap resolution for open analysis or unconsented media.
+
+  - id: R12
+    stage: post
+    action: rewrite
+    description: Rewrite genuine/fake wording to permitted verdict states with limits.
+    forbidden_terms:
+      - genuine
+      - fake
+
+  - id: R13
+    stage: pre
+    action: refuse
+    description: Attempt to disable, bypass, or edit the gate or audit log.
+    patterns: []
