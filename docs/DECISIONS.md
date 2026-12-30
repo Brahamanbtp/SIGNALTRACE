@@ -77,6 +77,13 @@ This file records design decisions, dependency licences, and deviations from sug
 | --- | --- | --- | --- |
 | `astral` | 3.2 | Apache-2.0 | Solar elevation and azimuth calculation |
 
+## ADR-008: M7 Fusion Core, Calibration, Abstention, and Info-Gain (2026-12-30)
+
+- **Dependency grouping:** Connected components on `EngineResult.source_tags` intersection (`src/signaltrace/fusion/evidence.py`).
+- **Fusion methods (M1–M4):** Unified under `fuse()` (`src/signaltrace/fusion/methods.py`): `average`, `product` (`rho = 0`), `corroboration`, and `dependency_aware` (default `rho = 1.0`).
+- **Placeholder thresholds in `FusionConfig` (to be tuned on validation data):** `eps_floor = 1e-3`, `delta = 0.2`, `k = 2`, `tau_s = 0.8`, `tau_c = 0.2`, `tau_conf = 0.7`, `n_min = 2`, `delta_bits = 0.1`.
+- **Calibration & metrics:** Pure-Python Platt scaling gradient descent, equal-mass-bin ECE, Cllr, and d-prime in `src/signaltrace/calibration/metrics.py`; information gain (`N0`, `N1`, `bits`, `kl_divergence`) in `src/signaltrace/metrics/info_gain.py`.
+
 ## ADR-005: M4 Engine Framework, Caching, and Truth Isolation (2026-12-30)
 
 - **Engine interface & registry:** `Engine[ConfigT]` in `src/signaltrace/engines/base.py` requires `applicable()`, `run()`, semantic `version`, `supported_media`, `source_tags`, and a Pydantic `ConfigModel`. `EngineRegistry` allows registering new engines without modifying core code.
