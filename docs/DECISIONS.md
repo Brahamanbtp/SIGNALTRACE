@@ -52,3 +52,9 @@ This file records design decisions, dependency licences, and deviations from sug
 - **Metadata extraction:** `ffprobe` and `exiftool` are invoked via `subprocess.run` without shell interpolation; all extracted values are stored as `Observation`s with `trust = "untrusted"`. Missing or failing binaries are recorded explicitly as `ffprobe.status` / `exif.status` untrusted observations rather than failing intake silently.
 - **Processing chain & derived objects:** `ingest_media` and `derive_object` in `src/signaltrace/intake/service.py` log input hash, tool, version, parameters, and output hash to `audit_log` so the full chain from original to derived objects is reconstructible.
 - **CLI:** Added `signaltrace` entrypoint (`src/signaltrace/cli/main.py`) with `ingest` and `audit-verify` subcommands.
+
+## ADR-005: M4 Engine Framework, Caching, and Truth Isolation (2026-12-30)
+
+- **Engine interface & registry:** `Engine[ConfigT]` in `src/signaltrace/engines/base.py` requires `applicable()`, `run()`, semantic `version`, `supported_media`, `source_tags`, and a Pydantic `ConfigModel`. `EngineRegistry` allows registering new engines without modifying core code.
+- **Truth isolation:** `sanitize_claim_for_engine` strips `is_known_false` before any `Claim` is passed to `applicable()` or `run()`.
+- **Policy-gated job runner & caching:** `EngineJobRunner` (`src/signaltrace/engines/runner.py`) enforces RBAC and `PolicyGate.evaluate_pre` before checking cache or running any engine. Results are cached in `engine_runs` by `(media_sha256s, engine_name, engine_version, config_hash, seed, claim_id)` and failures are recorded explicitly as `EngineStatus.failed` with reasons.
