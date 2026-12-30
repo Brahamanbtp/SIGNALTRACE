@@ -2,14 +2,21 @@
 
 import argparse
 import sys
+import uuid
+from datetime import timedelta
 from pathlib import Path
 
 from signaltrace.audit.log import verify_audit_chain
-from signaltrace.core.schemas import Role
+from signaltrace.core.schemas import Claim, ClaimType, MediaKind, Place, Role, TimeRange
+from signaltrace.core.time import parse_utc_z, utc_now
+from signaltrace.engines.base import EngineInputs, EngineRegistry
+from signaltrace.engines.runner import EngineJobRunner
+from signaltrace.engines.sun.engine import SunShadowEngine
 from signaltrace.intake.service import ingest_media
 from signaltrace.intake.validation import UnsupportedMediaError
 from signaltrace.policy.auth import Principal
 from signaltrace.policy.gate import PolicyGate
+from signaltrace.policy.models import Purpose, RequestDeclaration, SubjectType
 from signaltrace.store.db import create_db_engine, get_session_factory, init_db
 from signaltrace.store.object_store import ObjectStore
 
@@ -45,6 +52,24 @@ def _build_parser() -> argparse.ArgumentParser:
         "--db-url",
         default="sqlite:///data/signaltrace.db",
         help="SQLAlchemy database URL.",
+    )
+
+    run_p = subparsers.add_parser("run", help="Run an evidence engine behind the policy gate.")
+    run_p.add_argument("--engine", required=True, choices=["sun"], help="Engine name.")
+    run_p.add_argument("--db-url", default="sqlite:///data/signaltrace.db", help="Database URL.")
+    run_p.add_argument("--media-sha256", required=True, help="SHA-256 of ingested media.")
+    run_p.add_argument("--lat", type=float, required=True, help="Claimed latitude.")
+    run_p.add_argument("--lon", type=float, required=True, help="Claimed longitude.")
+    run_p.add_argument("--radius-m", type=float, default=100_000.0, help="Claim radius (m).")
+    run_p.add_argument("--time-utc", required=True, help="Claimed UTC time (ISO 8601 Z).")
+    run_p.add_argument("--object-height", type=float, required=True, help="Object height (m).")
+    run_p.add_argument("--shadow-length", type=float, required=True, help="Shadow length (m).")
+    run_p.add_argument("--actor", default="local-analyst", help="Actor identifier.")
+    run_p.add_argument(
+        "--role",
+        default=Role.analyst.value,
+        choices=[r.value for r in Role],
+        help="Actor role.",
     )
     return parser
 
@@ -90,6 +115,64 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             sys.stderr.write(f"FAILED at seq={report.first_broken_seq}: {report.reason}\n")
             return 1
+
+        if args.command == "run":
+            registry = EngineRegistry()
+            registry.register(SunShadowEngine())
+            gate = PolicyGate.from_default_rules()
+            runner = EngineJobRunner(registry=registry, gate=gate)
+            principal = Principal(actor=args.actor, role=Role(args.role))
+            claim_dt = parse_utc_z(args.time_utc)
+            claim = Claim(
+                id=str(uuid.uuid4()),
+                case_id=str(uuid.uuid4()),
+                type=ClaimType.place,
+                place=Place(
+                    kind="point",
+                    lat=args.lat,
+                    lon=args.lon,
+                    radius_m=args.radius_m,
+                ),
+                time=TimeRange(
+                    start_utc=claim_dt - timedelta(hours=1),
+                    end_utc=claim_dt + timedelta(hours=1),
+                ),
+                statement="CLI sun engine verification",
+                is_known_false=None,
+                created_by=args.actor,
+                created_at=utc_now(),
+            )
+            decl = RequestDeclaration(
+                purpose=Purpose.claim_verification,
+                subject_type=SubjectType.public_place,
+                claim=claim,
+            )
+            inputs = EngineInputs(
+                media_sha256s=[args.media_sha256],
+                media_kinds={MediaKind.image},
+                extra={
+                    "shadow": {
+                        "object_height_m": args.object_height,
+                        "shadow_length_m": args.shadow_length,
+                    }
+                },
+            )
+            with sf() as session:
+                outcome = runner.run_engine(
+                    session=session,
+                    principal=principal,
+                    declaration=decl,
+                    engine_name=args.engine,
+                    inputs=inputs,
+                    claim=claim,
+                    seed=0,
+                )
+                session.commit()
+            sys.stdout.write(
+                f"Engine={outcome.result.engine_name} status={outcome.result.status.value} "
+                f"output_hash={outcome.result.output_hash}\n"
+            )
+            return 0 if not outcome.blocked_by_policy else 3
     finally:
         engine.dispose()
 

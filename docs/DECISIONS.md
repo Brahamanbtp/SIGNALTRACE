@@ -65,6 +65,18 @@ This file records design decisions, dependency licences, and deviations from sug
 | --- | --- | --- | --- |
 | `h3` | 4.5.1 | Apache-2.0 | Hierarchical hexagonal geospatial grid |
 
+## ADR-007: M6 Sun and Shadow Engine (2026-12-30)
+
+- **Solar position library:** Chose `astral==3.2` (Apache-2.0) wrapped behind `src/signaltrace/engines/sun/solar.py` (`solar_position`) rather than `pvlib`, avoiding heavy scientific stack dependencies at L1 while keeping the wrapper swappable.
+- **Uncertainty propagation:** Elevation `e_obs = atan(h / l)` propagates `sigma_h_m` and `sigma_l_m` in quadrature with `slope_allowance_deg` (placeholder `1.0°`) and `low_sun_extra_sigma_deg` (placeholder `1.5°` below `10.0°`).
+- **Azimuth & heading:** Azimuth term (`sun_azimuth + 180°`) is applied only when `camera_heading_confirmed` is true; otherwise heading is marginalised out.
+
+### Recorded Licences (M6)
+
+| Package | Version | Licence | Purpose |
+| --- | --- | --- | --- |
+| `astral` | 3.2 | Apache-2.0 | Solar elevation and azimuth calculation |
+
 ## ADR-005: M4 Engine Framework, Caching, and Truth Isolation (2026-12-30)
 
 - **Engine interface & registry:** `Engine[ConfigT]` in `src/signaltrace/engines/base.py` requires `applicable()`, `run()`, semantic `version`, `supported_media`, `source_tags`, and a Pydantic `ConfigModel`. `EngineRegistry` allows registering new engines without modifying core code.
