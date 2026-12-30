@@ -44,3 +44,11 @@ This file records design decisions, dependency licences, and deviations from sug
 - **Authentication & RBAC:** `src/signaltrace/policy/auth.py` provides `Principal`, `require_role`, and HMAC-SHA256 token issuance/verification (`SIGNALTRACE_AUTH_SECRET` from environment).
 - **Entry-point enforcement:** `run_guarded` in `src/signaltrace/policy/guard.py` enforces role check -> pre-gate -> analysis -> post-gate sanitization.
 - **Dev type stubs:** Added `types-PyYAML==6.0.12.20261230` (Apache-2.0) for strict `mypy` checking.
+
+## ADR-004: M3 Media Intake, Metadata Extraction, and CLI (2026-12-30)
+
+- **Format validation:** `src/signaltrace/intake/validation.py` validates extension + magic bytes for common image (`.jpg`, `.jpeg`, `.png`, `.webp`), video (`.mp4`, `.mov`, `.mkv`, `.webm`), and audio (`.wav`, `.mp3`, `.flac`, `.ogg`, `.m4a`) formats.
+- **Placeholder size limit:** `DEFAULT_MAX_UPLOAD_BYTES` is set to `512 * 1024 * 1024` (512 MiB) as a configurable default.
+- **Metadata extraction:** `ffprobe` and `exiftool` are invoked via `subprocess.run` without shell interpolation; all extracted values are stored as `Observation`s with `trust = "untrusted"`. Missing or failing binaries are recorded explicitly as `ffprobe.status` / `exif.status` untrusted observations rather than failing intake silently.
+- **Processing chain & derived objects:** `ingest_media` and `derive_object` in `src/signaltrace/intake/service.py` log input hash, tool, version, parameters, and output hash to `audit_log` so the full chain from original to derived objects is reconstructible.
+- **CLI:** Added `signaltrace` entrypoint (`src/signaltrace/cli/main.py`) with `ingest` and `audit-verify` subcommands.
