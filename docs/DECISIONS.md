@@ -53,6 +53,18 @@ This file records design decisions, dependency licences, and deviations from sug
 - **Processing chain & derived objects:** `ingest_media` and `derive_object` in `src/signaltrace/intake/service.py` log input hash, tool, version, parameters, and output hash to `audit_log` so the full chain from original to derived objects is reconstructible.
 - **CLI:** Added `signaltrace` entrypoint (`src/signaltrace/cli/main.py`) with `ingest` and `audit-verify` subcommands.
 
+## ADR-006: M5 Grid and Sparse Likelihood Utilities (2026-12-30)
+
+- **Grid implementations:** Both `H3Grid` (`h3==4.5.1`, Apache-2.0) and `LatLonGrid` (fallback rectangular grid with `resolution` = degrees × 1000) implement the `Grid` interface (`src/signaltrace/grid/base.py`).
+- **Time axis:** `TimeAxis` maps UTC `TimeRange`s to integer bin indices of width `bin_seconds`.
+- **Sparse log-space likelihoods:** `src/signaltrace/grid/likelihood.py` implements `apply_floor` (`max(L_e(x), eps * max_x L_e(x))`), `to_log_likelihood_map` (cells outside `support_cells` receive `0.0` log-likelihood = unknown, never `-inf`), `combine_log_likelihoods`, and `normalize_over_support`.
+
+### Recorded Licences (M5)
+
+| Package | Version | Licence | Purpose |
+| --- | --- | --- | --- |
+| `h3` | 4.5.1 | Apache-2.0 | Hierarchical hexagonal geospatial grid |
+
 ## ADR-005: M4 Engine Framework, Caching, and Truth Isolation (2026-12-30)
 
 - **Engine interface & registry:** `Engine[ConfigT]` in `src/signaltrace/engines/base.py` requires `applicable()`, `run()`, semantic `version`, `supported_media`, `source_tags`, and a Pydantic `ConfigModel`. `EngineRegistry` allows registering new engines without modifying core code.
