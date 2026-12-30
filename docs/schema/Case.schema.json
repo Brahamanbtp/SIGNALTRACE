@@ -1,0 +1,55 @@
+{
+  "$defs": {
+    "Mode": {
+      "enum": [
+        "analysis",
+        "evaluation"
+      ],
+      "title": "Mode",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "claim_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Claim Ids",
+      "type": "array"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "created_by": {
+      "title": "Created By",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "media_sha256s": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Media Sha256S",
+      "type": "array"
+    },
+    "mode": {
+      "$ref": "#/$defs/Mode"
+    }
+  },
+  "required": [
+    "id",
+    "mode",
+    "media_sha256s",
+    "claim_ids",
+    "created_by",
+    "created_at"
+  ],
+  "title": "Case",
+  "type": "object"
+}

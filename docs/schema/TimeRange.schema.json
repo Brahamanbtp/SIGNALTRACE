@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "end_utc": {
+      "format": "date-time",
+      "title": "End Utc",
+      "type": "string"
+    },
+    "start_utc": {
+      "format": "date-time",
+      "title": "Start Utc",
+      "type": "string"
+    }
+  },
+  "required": [
+    "start_utc",
+    "end_utc"
+  ],
+  "title": "TimeRange",
+  "type": "object"
+}

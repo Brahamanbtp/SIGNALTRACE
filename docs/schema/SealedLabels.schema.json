@@ -1,0 +1,48 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "dataset_version": {
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "labels_uri": {
+      "title": "Labels Uri",
+      "type": "string"
+    },
+    "seal_hash": {
+      "title": "Seal Hash",
+      "type": "string"
+    },
+    "sealed_at": {
+      "format": "date-time",
+      "title": "Sealed At",
+      "type": "string"
+    },
+    "unsealed_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Unsealed At"
+    }
+  },
+  "required": [
+    "id",
+    "dataset_version",
+    "seal_hash",
+    "labels_uri",
+    "sealed_at"
+  ],
+  "title": "SealedLabels",
+  "type": "object"
+}

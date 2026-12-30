@@ -1,0 +1,68 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "geojson": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Geojson"
+    },
+    "kind": {
+      "enum": [
+        "point",
+        "region"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "lat": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lat"
+    },
+    "lon": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lon"
+    },
+    "radius_m": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Radius M"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Place",
+  "type": "object"
+}

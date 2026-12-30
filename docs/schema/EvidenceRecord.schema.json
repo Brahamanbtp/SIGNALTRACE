@@ -1,0 +1,113 @@
+{
+  "$defs": {
+    "Relation": {
+      "enum": [
+        "supports",
+        "contradicts",
+        "inconclusive",
+        "info"
+      ],
+      "title": "Relation",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "claim_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Claim Id"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "dependency_group": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Dependency Group"
+    },
+    "derived_from": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Derived From",
+      "type": "array"
+    },
+    "engine_result_id": {
+      "title": "Engine Result Id",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "limits": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limits",
+      "type": "array"
+    },
+    "log_lr": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Log Lr"
+    },
+    "media_sha256s": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Media Sha256S",
+      "type": "array"
+    },
+    "relation": {
+      "$ref": "#/$defs/Relation"
+    },
+    "strength_note": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Strength Note"
+    }
+  },
+  "required": [
+    "id",
+    "engine_result_id",
+    "media_sha256s",
+    "relation",
+    "limits",
+    "derived_from",
+    "created_at"
+  ],
+  "title": "EvidenceRecord",
+  "type": "object"
+}

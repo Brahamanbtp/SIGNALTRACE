@@ -19,3 +19,17 @@ This file records design decisions, dependency licences, and deviations from sug
 | `ruff` | 0.17.8 | MIT | Linter and code quality checks |
 | `mypy` | 2.5.0 | MIT | Static type checking |
 | `pytest` | 9.2.0 | MIT | Offline test runner |
+
+## ADR-002: M1 Schemas, Object Store, Database, and Audit Log (2026-12-30)
+
+- **Canonical JSON & hashing:** `signaltrace.core.hashing.canonical_json` serializes dicts with sorted keys, UTF-8 characters preserved, no insignificant whitespace, floats via Python `repr`, and `datetime` values normalized to UTC ISO 8601 with `Z` suffix.
+- **Object store:** Local content-addressed store under `data/objects/<sha256>` marks files read-only (`0444` / `S_IREAD`) after atomic write and verifies SHA-256 on every read.
+- **Database & migrations:** SQLAlchemy 2.1.10 ORM models for all 14 tables in `docs/DATA_MODEL.md` section 12, with Alembic 1.20.1 migrations under `src/signaltrace/store/migrations/`.
+- **Audit log:** `audit_log` is append-only in application code with SHA-256 chaining from `GENESIS_HASH = "0" * 64`; `verify_audit_chain` and `python -m signaltrace.audit.log` walk entries in `seq` order and report the first broken sequence number.
+
+### Recorded Licences (M1)
+
+| Package | Version | Licence | Purpose |
+| --- | --- | --- | --- |
+| `SQLAlchemy` | 2.1.10 | MIT | Database ORM and engine abstraction |
+| `alembic` | 1.20.1 | MIT | Database schema migrations |

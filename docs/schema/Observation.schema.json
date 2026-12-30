@@ -1,0 +1,60 @@
+{
+  "$defs": {
+    "Trust": {
+      "enum": [
+        "untrusted",
+        "unverified",
+        "verified"
+      ],
+      "title": "Trust",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "media_sha256": {
+      "title": "Media Sha256",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "exif",
+        "ffprobe",
+        "user",
+        "engine"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "trust": {
+      "$ref": "#/$defs/Trust",
+      "default": "untrusted"
+    },
+    "value": {
+      "title": "Value"
+    }
+  },
+  "required": [
+    "id",
+    "media_sha256",
+    "name",
+    "value",
+    "source",
+    "created_at"
+  ],
+  "title": "Observation",
+  "type": "object"
+}

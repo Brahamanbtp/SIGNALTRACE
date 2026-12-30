@@ -1,0 +1,54 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "consent_id": {
+      "title": "Consent Id",
+      "type": "string"
+    },
+    "device_id": {
+      "title": "Device Id",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "label_ref": {
+      "title": "Label Ref",
+      "type": "string"
+    },
+    "media_sha256": {
+      "title": "Media Sha256",
+      "type": "string"
+    },
+    "site_id": {
+      "title": "Site Id",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "train",
+        "val",
+        "test"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "volunteer_id": {
+      "title": "Volunteer Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "media_sha256",
+    "volunteer_id",
+    "device_id",
+    "site_id",
+    "split",
+    "consent_id",
+    "label_ref"
+  ],
+  "title": "DatasetItem",
+  "type": "object"
+}

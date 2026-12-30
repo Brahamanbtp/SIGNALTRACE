@@ -1,0 +1,88 @@
+{
+  "$defs": {
+    "MediaKind": {
+      "enum": [
+        "image",
+        "video",
+        "audio"
+      ],
+      "title": "MediaKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "consent_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Consent Id"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "derivation": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Derivation"
+    },
+    "kind": {
+      "$ref": "#/$defs/MediaKind"
+    },
+    "mime": {
+      "title": "Mime",
+      "type": "string"
+    },
+    "parent_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent Sha256"
+    },
+    "sha256": {
+      "title": "Sha256",
+      "type": "string"
+    },
+    "size_bytes": {
+      "minimum": 0,
+      "title": "Size Bytes",
+      "type": "integer"
+    },
+    "storage_uri": {
+      "title": "Storage Uri",
+      "type": "string"
+    }
+  },
+  "required": [
+    "sha256",
+    "kind",
+    "mime",
+    "size_bytes",
+    "storage_uri",
+    "created_at"
+  ],
+  "title": "MediaObject",
+  "type": "object"
+}

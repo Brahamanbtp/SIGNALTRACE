@@ -1,0 +1,111 @@
+{
+  "$defs": {
+    "Place": {
+      "additionalProperties": false,
+      "properties": {
+        "geojson": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geojson"
+        },
+        "kind": {
+          "enum": [
+            "point",
+            "region"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "lat": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lat"
+        },
+        "lon": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lon"
+        },
+        "radius_m": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Radius M"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Place",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "region": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Place"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "resolution": {
+      "exclusiveMinimum": 0,
+      "title": "Resolution",
+      "type": "integer"
+    },
+    "scheme": {
+      "enum": [
+        "h3",
+        "latlon"
+      ],
+      "title": "Scheme",
+      "type": "string"
+    },
+    "time_bin_seconds": {
+      "exclusiveMinimum": 0,
+      "title": "Time Bin Seconds",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "scheme",
+    "resolution",
+    "time_bin_seconds"
+  ],
+  "title": "GridSpec",
+  "type": "object"
+}

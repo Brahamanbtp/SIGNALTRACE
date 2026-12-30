@@ -1,0 +1,185 @@
+{
+  "$defs": {
+    "Contribution": {
+      "additionalProperties": false,
+      "properties": {
+        "dependency_group": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dependency Group"
+        },
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "weight": {
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "weight"
+      ],
+      "title": "Contribution",
+      "type": "object"
+    },
+    "InfoGain": {
+      "additionalProperties": false,
+      "properties": {
+        "bits": {
+          "title": "Bits",
+          "type": "number"
+        },
+        "control_bits": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Control Bits"
+        },
+        "kl_divergence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kl Divergence"
+        },
+        "n0": {
+          "minimum": 0,
+          "title": "N0",
+          "type": "integer"
+        },
+        "n1": {
+          "minimum": 0,
+          "title": "N1",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "n0",
+        "n1",
+        "bits"
+      ],
+      "title": "InfoGain",
+      "type": "object"
+    },
+    "VerdictState": {
+      "enum": [
+        "supported",
+        "contradicted",
+        "inconclusive",
+        "abstain"
+      ],
+      "title": "VerdictState",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "abstain_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Abstain Reasons",
+      "type": "array"
+    },
+    "claim_id": {
+      "title": "Claim Id",
+      "type": "string"
+    },
+    "config": {
+      "additionalProperties": true,
+      "title": "Config",
+      "type": "object"
+    },
+    "config_hash": {
+      "title": "Config Hash",
+      "type": "string"
+    },
+    "contributions": {
+      "items": {
+        "$ref": "#/$defs/Contribution"
+      },
+      "title": "Contributions",
+      "type": "array"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "info_gain": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/InfoGain"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "method": {
+      "enum": [
+        "average",
+        "product",
+        "corroboration",
+        "dependency_aware"
+      ],
+      "title": "Method",
+      "type": "string"
+    },
+    "probability": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Probability"
+    },
+    "state": {
+      "$ref": "#/$defs/VerdictState"
+    }
+  },
+  "required": [
+    "id",
+    "claim_id",
+    "method",
+    "state",
+    "abstain_reasons",
+    "contributions",
+    "config",
+    "config_hash",
+    "created_at"
+  ],
+  "title": "Verdict",
+  "type": "object"
+}

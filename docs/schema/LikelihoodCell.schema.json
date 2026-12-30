@@ -1,0 +1,32 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "cell_id": {
+      "title": "Cell Id",
+      "type": "string"
+    },
+    "t_bin": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "T Bin"
+    },
+    "value": {
+      "minimum": 0.0,
+      "title": "Value",
+      "type": "number"
+    }
+  },
+  "required": [
+    "cell_id",
+    "value"
+  ],
+  "title": "LikelihoodCell",
+  "type": "object"
+}

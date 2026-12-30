@@ -1,0 +1,51 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "document_ref": {
+      "title": "Document Ref",
+      "type": "string"
+    },
+    "given_at": {
+      "format": "date-time",
+      "title": "Given At",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "participant_code": {
+      "title": "Participant Code",
+      "type": "string"
+    },
+    "scope": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Scope",
+      "type": "array"
+    },
+    "withdrawn_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Withdrawn At"
+    }
+  },
+  "required": [
+    "id",
+    "participant_code",
+    "scope",
+    "document_ref",
+    "given_at"
+  ],
+  "title": "ConsentRecord",
+  "type": "object"
+}

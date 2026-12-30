@@ -1,0 +1,57 @@
+{
+  "$defs": {
+    "Decision": {
+      "enum": [
+        "allow",
+        "refuse",
+        "escalate"
+      ],
+      "title": "Decision",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "decision": {
+      "$ref": "#/$defs/Decision"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "request_summary": {
+      "title": "Request Summary",
+      "type": "string"
+    },
+    "rule_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Rule Ids",
+      "type": "array"
+    },
+    "stage": {
+      "enum": [
+        "pre",
+        "post"
+      ],
+      "title": "Stage",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "stage",
+    "request_summary",
+    "decision",
+    "rule_ids",
+    "created_at"
+  ],
+  "title": "PolicyDecision",
+  "type": "object"
+}

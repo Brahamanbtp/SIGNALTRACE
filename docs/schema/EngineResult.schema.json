@@ -1,0 +1,448 @@
+{
+  "$defs": {
+    "EngineStatus": {
+      "enum": [
+        "ok",
+        "degraded",
+        "failed",
+        "not_applicable"
+      ],
+      "title": "EngineStatus",
+      "type": "string"
+    },
+    "GridSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "region": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Place"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "resolution": {
+          "exclusiveMinimum": 0,
+          "title": "Resolution",
+          "type": "integer"
+        },
+        "scheme": {
+          "enum": [
+            "h3",
+            "latlon"
+          ],
+          "title": "Scheme",
+          "type": "string"
+        },
+        "time_bin_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Time Bin Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "scheme",
+        "resolution",
+        "time_bin_seconds"
+      ],
+      "title": "GridSpec",
+      "type": "object"
+    },
+    "Likelihood": {
+      "additionalProperties": false,
+      "properties": {
+        "cells": {
+          "items": {
+            "$ref": "#/$defs/LikelihoodCell"
+          },
+          "title": "Cells",
+          "type": "array"
+        },
+        "grid": {
+          "$ref": "#/$defs/GridSpec"
+        },
+        "normalised": {
+          "title": "Normalised",
+          "type": "boolean"
+        },
+        "support_cells": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Support Cells"
+        },
+        "support_time": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimeRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "grid",
+        "cells",
+        "normalised"
+      ],
+      "title": "Likelihood",
+      "type": "object"
+    },
+    "LikelihoodCell": {
+      "additionalProperties": false,
+      "properties": {
+        "cell_id": {
+          "title": "Cell Id",
+          "type": "string"
+        },
+        "t_bin": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "T Bin"
+        },
+        "value": {
+          "minimum": 0.0,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "cell_id",
+        "value"
+      ],
+      "title": "LikelihoodCell",
+      "type": "object"
+    },
+    "Place": {
+      "additionalProperties": false,
+      "properties": {
+        "geojson": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geojson"
+        },
+        "kind": {
+          "enum": [
+            "point",
+            "region"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "lat": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lat"
+        },
+        "lon": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lon"
+        },
+        "radius_m": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Radius M"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Place",
+      "type": "object"
+    },
+    "Quality": {
+      "enum": [
+        "reliable",
+        "ambiguous",
+        "unusable",
+        "unknown"
+      ],
+      "title": "Quality",
+      "type": "string"
+    },
+    "TimeRange": {
+      "additionalProperties": false,
+      "properties": {
+        "end_utc": {
+          "format": "date-time",
+          "title": "End Utc",
+          "type": "string"
+        },
+        "start_utc": {
+          "format": "date-time",
+          "title": "Start Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_utc",
+        "end_utc"
+      ],
+      "title": "TimeRange",
+      "type": "object"
+    },
+    "Uncertainty": {
+      "additionalProperties": false,
+      "properties": {
+        "high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High"
+        },
+        "kind": {
+          "enum": [
+            "interval",
+            "distribution",
+            "none"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 1.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Level"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Low"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Uncertainty",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "claim_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Claim Id"
+    },
+    "config": {
+      "additionalProperties": true,
+      "title": "Config",
+      "type": "object"
+    },
+    "config_hash": {
+      "title": "Config Hash",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "engine_name": {
+      "title": "Engine Name",
+      "type": "string"
+    },
+    "engine_version": {
+      "title": "Engine Version",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "likelihood": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Likelihood"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "media_sha256s": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Media Sha256S",
+      "type": "array"
+    },
+    "output_hash": {
+      "title": "Output Hash",
+      "type": "string"
+    },
+    "quality": {
+      "$ref": "#/$defs/Quality"
+    },
+    "quality_score": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Quality Score"
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+    },
+    "runtime_seconds": {
+      "minimum": 0.0,
+      "title": "Runtime Seconds",
+      "type": "number"
+    },
+    "seed": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seed"
+    },
+    "source_tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Tags",
+      "type": "array"
+    },
+    "status": {
+      "$ref": "#/$defs/EngineStatus"
+    },
+    "summary": {
+      "additionalProperties": true,
+      "title": "Summary",
+      "type": "object"
+    },
+    "uncertainty": {
+      "$ref": "#/$defs/Uncertainty"
+    }
+  },
+  "required": [
+    "id",
+    "engine_name",
+    "engine_version",
+    "config",
+    "config_hash",
+    "media_sha256s",
+    "status",
+    "quality",
+    "reasons",
+    "summary",
+    "uncertainty",
+    "source_tags",
+    "runtime_seconds",
+    "created_at",
+    "output_hash"
+  ],
+  "title": "EngineResult",
+  "type": "object"
+}

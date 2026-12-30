@@ -1,0 +1,50 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "bits": {
+      "title": "Bits",
+      "type": "number"
+    },
+    "control_bits": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Control Bits"
+    },
+    "kl_divergence": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Kl Divergence"
+    },
+    "n0": {
+      "minimum": 0,
+      "title": "N0",
+      "type": "integer"
+    },
+    "n1": {
+      "minimum": 0,
+      "title": "N1",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "n0",
+    "n1",
+    "bits"
+  ],
+  "title": "InfoGain",
+  "type": "object"
+}

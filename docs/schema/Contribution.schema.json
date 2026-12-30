@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "dependency_group": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Dependency Group"
+    },
+    "evidence_id": {
+      "title": "Evidence Id",
+      "type": "string"
+    },
+    "weight": {
+      "title": "Weight",
+      "type": "number"
+    }
+  },
+  "required": [
+    "evidence_id",
+    "weight"
+  ],
+  "title": "Contribution",
+  "type": "object"
+}
