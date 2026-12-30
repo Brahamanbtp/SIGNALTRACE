@@ -17,6 +17,7 @@ from signaltrace.intake.validation import UnsupportedMediaError
 from signaltrace.policy.auth import Principal
 from signaltrace.policy.gate import PolicyGate
 from signaltrace.policy.models import Purpose, RequestDeclaration, SubjectType
+from signaltrace.report.generator import generate_report
 from signaltrace.store.db import create_db_engine, get_session_factory, init_db
 from signaltrace.store.object_store import ObjectStore
 
@@ -66,6 +67,23 @@ def _build_parser() -> argparse.ArgumentParser:
     run_p.add_argument("--shadow-length", type=float, required=True, help="Shadow length (m).")
     run_p.add_argument("--actor", default="local-analyst", help="Actor identifier.")
     run_p.add_argument(
+        "--role",
+        default=Role.analyst.value,
+        choices=[r.value for r in Role],
+        help="Actor role.",
+    )
+
+    rep_p = subparsers.add_parser("report", help="Generate a Markdown or HTML report for a case.")
+    rep_p.add_argument("--case-id", required=True, help="Case ID.")
+    rep_p.add_argument("--db-url", default="sqlite:///data/signaltrace.db", help="Database URL.")
+    rep_p.add_argument(
+        "--format",
+        default="markdown",
+        choices=["markdown", "html"],
+        help="Output format.",
+    )
+    rep_p.add_argument("--actor", default="local-analyst", help="Actor identifier.")
+    rep_p.add_argument(
         "--role",
         default=Role.analyst.value,
         choices=[r.value for r in Role],
@@ -173,6 +191,21 @@ def main(argv: list[str] | None = None) -> int:
                 f"output_hash={outcome.result.output_hash}\n"
             )
             return 0 if not outcome.blocked_by_policy else 3
+
+        if args.command == "report":
+            gate = PolicyGate.from_default_rules()
+            principal = Principal(actor=args.actor, role=Role(args.role))
+            with sf() as session:
+                text = generate_report(
+                    session=session,
+                    gate=gate,
+                    principal=principal,
+                    case_id=args.case_id,
+                    fmt=args.format,
+                )
+                session.commit()
+            sys.stdout.write(text)
+            return 0
     finally:
         engine.dispose()
 

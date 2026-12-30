@@ -84,6 +84,11 @@ This file records design decisions, dependency licences, and deviations from sug
 - **Placeholder thresholds in `FusionConfig` (to be tuned on validation data):** `eps_floor = 1e-3`, `delta = 0.2`, `k = 2`, `tau_s = 0.8`, `tau_c = 0.2`, `tau_conf = 0.7`, `n_min = 2`, `delta_bits = 0.1`.
 - **Calibration & metrics:** Pure-Python Platt scaling gradient descent, equal-mass-bin ECE, Cllr, and d-prime in `src/signaltrace/calibration/metrics.py`; information gain (`N0`, `N1`, `bits`, `kl_divergence`) in `src/signaltrace/metrics/info_gain.py`.
 
+## ADR-009: M8 Report Generation and Reproduce (2026-12-30)
+
+- **Stored-record reports:** `generate_report` (`src/signaltrace/report/generator.py`) reads only persisted DB rows (`cases`, `claims`, `verdicts`, `evidence_records`, `engine_runs`, `audit_log`) and passes the rendered text through `PolicyGate.evaluate_post` before returning Markdown or HTML.
+- **Reproduce:** `reproduce_case` (`src/signaltrace/report/reproduce.py`) re-executes deterministic engines and fusion from stored configs and seeds, verifying identical `output_hash`, `VerdictState`, and calibrated probability.
+
 ## ADR-005: M4 Engine Framework, Caching, and Truth Isolation (2026-12-30)
 
 - **Engine interface & registry:** `Engine[ConfigT]` in `src/signaltrace/engines/base.py` requires `applicable()`, `run()`, semantic `version`, `supported_media`, `source_tags`, and a Pydantic `ConfigModel`. `EngineRegistry` allows registering new engines without modifying core code.
