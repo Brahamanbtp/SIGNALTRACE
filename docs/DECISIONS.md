@@ -121,6 +121,12 @@ This file records design decisions, dependency licences, and deviations from sug
 - **Range consistency deferred:** Species detections are reported as uncalibrated hints (`likelihood = None`) until a species range dataset and licence are chosen (`docs/ENGINES.md` section 7).
 - **Perturbation suite:** `src/signaltrace/engines/audio/perturbation.py` provides additive Gaussian noise and lossy re-encoding simulation; baseline curves are documented in `docs/engines/audio.md`.
 
+## ADR-013: M12 Clue Extraction Engine and VLMClient Interface (2026-12-31)
+
+- **Provider-agnostic `VLMClient`:** Defined `VLMClient` and `CachedVLMClient` in `src/signaltrace/engines/clues/client.py`, caching responses by `(image_sha256, prompt, model_name, model_version, temperature)` and keeping the live API provider configurable.
+- **Unverified-by-default invariant:** Every extracted clue starts with `status = "unverified"`. `verified_clues_for_osm()` filters out unverified clues so they cannot affect verdicts until confirmed via `confirm_clue()`.
+- **Policy post-filter (R9, R10):** `filter_sensitive_clues()` (`src/signaltrace/engines/clues/filter.py`) strips embedded prompt-injection instructions (R9, logged to `audit_log`) and sensitive identifiers such as house numbers, licence plates, and faces (R10).
+
 ## ADR-005: M4 Engine Framework, Caching, and Truth Isolation (2026-12-30)
 
 - **Engine interface & registry:** `Engine[ConfigT]` in `src/signaltrace/engines/base.py` requires `applicable()`, `run()`, semantic `version`, `supported_media`, `source_tags`, and a Pydantic `ConfigModel`. `EngineRegistry` allows registering new engines without modifying core code.
