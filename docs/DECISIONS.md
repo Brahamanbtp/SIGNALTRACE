@@ -114,6 +114,13 @@ This file records design decisions, dependency licences, and deviations from sug
 | `numpy` | 2.6.0 | BSD-3-Clause AND 0BSD AND MIT AND CC0-1.0 | Numerical arrays and FFT |
 | `scipy` | 1.18.1 | BSD-3-Clause | Resampling and Butterworth SOS filtering |
 
+## ADR-012: M11 Audio Events and Species Engine (2026-12-31)
+
+- **Wrapper interfaces:** `PannsWrapper` and `BirdNetWrapper` (`src/signaltrace/engines/audio/backends.py`) isolate the engine from heavy ML dependencies (`panns_inference`, `BirdNET-Analyzer`) until model licences and weights are approved.
+- **Location filter disabled:** `BirdNetWrapper.detect()` permanently sets `use_location_filter=False`.
+- **Range consistency deferred:** Species detections are reported as uncalibrated hints (`likelihood = None`) until a species range dataset and licence are chosen (`docs/ENGINES.md` section 7).
+- **Perturbation suite:** `src/signaltrace/engines/audio/perturbation.py` provides additive Gaussian noise and lossy re-encoding simulation; baseline curves are documented in `docs/engines/audio.md`.
+
 ## ADR-005: M4 Engine Framework, Caching, and Truth Isolation (2026-12-30)
 
 - **Engine interface & registry:** `Engine[ConfigT]` in `src/signaltrace/engines/base.py` requires `applicable()`, `run()`, semantic `version`, `supported_media`, `source_tags`, and a Pydantic `ConfigModel`. `EngineRegistry` allows registering new engines without modifying core code.
