@@ -12,6 +12,8 @@ dependencies = [
     "alembic==1.20.1",
     "astral==3.2",
     "h3==4.5.1",
+    "imagehash==5.0.3",
+    "pillow==13.0.0",
     "pydantic==2.14.4",
     "pyyaml==6.0.5",
     "sqlalchemy==2.1.10",
@@ -50,7 +52,7 @@ warn_unused_configs = true
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["h3", "h3.*"]
+module = ["h3", "h3.*", "imagehash", "imagehash.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

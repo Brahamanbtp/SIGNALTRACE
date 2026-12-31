@@ -89,6 +89,18 @@ This file records design decisions, dependency licences, and deviations from sug
 - **Stored-record reports:** `generate_report` (`src/signaltrace/report/generator.py`) reads only persisted DB rows (`cases`, `claims`, `verdicts`, `evidence_records`, `engine_runs`, `audit_log`) and passes the rendered text through `PolicyGate.evaluate_post` before returning Markdown or HTML.
 - **Reproduce:** `reproduce_case` (`src/signaltrace/report/reproduce.py`) re-executes deterministic engines and fusion from stored configs and seeds, verifying identical `output_hash`, `VerdictState`, and calibrated probability.
 
+## ADR-010: M9 Map-Feature Search (OSM) and Re-use Check Engines (2026-12-31)
+
+- **OSM query layer (`osm`):** `CachedOsmClient` (`src/signaltrace/engines/osm/client.py`) reads from a local JSON extract or disk-cached query responses, never hitting public Overpass endpoints in tests. `OsmFeatureEngine` scores co-occurring features and distance relations using `map_incompleteness` (placeholder default `0.1`) and inherits `source_tags` from clue sources.
+- **Re-use check (`reuse`):** `ReuseCheckEngine` (`src/signaltrace/engines/reuse/engine.py`) computes pHash and dHash via `imagehash==5.0.3` and `pillow==13.0.0` against a content-hashed `LocalReferenceSet` (`reference_set_hash` and `reference_set_size` recorded in `summary`). Manual external search results are recorded via `manual_external_observation` with `trust = "unverified"`.
+
+### Recorded Licences (M9)
+
+| Package | Version | Licence | Purpose |
+| --- | --- | --- | --- |
+| `pillow` | 13.0.0 | MIT-CMU | Image decoding and preprocessing |
+| `ImageHash` | 5.0.3 | BSD-2-Clause | Perceptual hashing (pHash, dHash) |
+
 ## ADR-005: M4 Engine Framework, Caching, and Truth Isolation (2026-12-30)
 
 - **Engine interface & registry:** `Engine[ConfigT]` in `src/signaltrace/engines/base.py` requires `applicable()`, `run()`, semantic `version`, `supported_media`, `source_tags`, and a Pydantic `ConfigModel`. `EngineRegistry` allows registering new engines without modifying core code.

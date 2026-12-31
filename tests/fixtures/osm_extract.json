@@ -1,0 +1,46 @@
+{
+  "features": [
+    {
+      "id": "osm-1",
+      "lat": 51.5074,
+      "lon": -0.1278,
+      "tags": {"railway": "level_crossing"},
+      "clue_tag": "railway_crossing"
+    },
+    {
+      "id": "osm-2",
+      "lat": 51.5084,
+      "lon": -0.1268,
+      "tags": {"man_made": "water_tower"},
+      "clue_tag": "water_tower"
+    },
+    {
+      "id": "osm-3",
+      "lat": 51.5064,
+      "lon": -0.1288,
+      "tags": {"junction": "roundabout"},
+      "clue_tag": "roundabout"
+    },
+    {
+      "id": "osm-4",
+      "lat": 51.5250,
+      "lon": -0.1450,
+      "tags": {"junction": "roundabout"},
+      "clue_tag": "roundabout"
+    },
+    {
+      "id": "osm-5",
+      "lat": 51.4950,
+      "lon": -0.1050,
+      "tags": {"railway": "level_crossing"},
+      "clue_tag": "railway_crossing"
+    },
+    {
+      "id": "osm-6",
+      "lat": 51.4750,
+      "lon": -0.0950,
+      "tags": {"man_made": "water_tower"},
+      "clue_tag": "water_tower"
+    }
+  ]
+}
