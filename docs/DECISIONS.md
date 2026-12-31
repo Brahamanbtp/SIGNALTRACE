@@ -101,6 +101,19 @@ This file records design decisions, dependency licences, and deviations from sug
 | `pillow` | 13.0.0 | MIT-CMU | Image decoding and preprocessing |
 | `ImageHash` | 5.0.3 | BSD-2-Clause | Perceptual hashing (pHash, dHash) |
 
+## ADR-011: M10 ENF Engine and Mains Reference Format (2026-12-31)
+
+- **Agreed mains reference log format:** CSV with columns `timestamp_utc` (ISO 8601 `Z`) and `frequency_hz` at 1 Hz cadence (`src/signaltrace/engines/enf/reference.py`), with `nominal_hz = 50.0` as the default.
+- **Extraction & quality gate:** Resamples via `scipy.signal.resample_poly`, band-passes configured harmonics (`[1, 2, 3]`), estimates per-frame frequency via zero-padded FFT + parabolic peak interpolation weighted by per-frame SNR, and classifies traces as `reliable`, `ambiguous`, or `unusable`. Per `ENGINES.md`, `ambiguous` and `unusable` traces return `likelihood = None`.
+- **Null control:** `match_enf_reference` reports both the peak correlation/z-score and a time-shifted null control (`null_shift_s = 120` placeholder).
+
+### Recorded Licences (M10)
+
+| Package | Version | Licence | Purpose |
+| --- | --- | --- | --- |
+| `numpy` | 2.6.0 | BSD-3-Clause AND 0BSD AND MIT AND CC0-1.0 | Numerical arrays and FFT |
+| `scipy` | 1.18.1 | BSD-3-Clause | Resampling and Butterworth SOS filtering |
+
 ## ADR-005: M4 Engine Framework, Caching, and Truth Isolation (2026-12-30)
 
 - **Engine interface & registry:** `Engine[ConfigT]` in `src/signaltrace/engines/base.py` requires `applicable()`, `run()`, semantic `version`, `supported_media`, `source_tags`, and a Pydantic `ConfigModel`. `EngineRegistry` allows registering new engines without modifying core code.
