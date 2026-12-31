@@ -127,6 +127,12 @@ This file records design decisions, dependency licences, and deviations from sug
 - **Unverified-by-default invariant:** Every extracted clue starts with `status = "unverified"`. `verified_clues_for_osm()` filters out unverified clues so they cannot affect verdicts until confirmed via `confirm_clue()`.
 - **Policy post-filter (R9, R10):** `filter_sensitive_clues()` (`src/signaltrace/engines/clues/filter.py`) strips embedded prompt-injection instructions (R9, logged to `audit_log`) and sensitive identifiers such as house numbers, licence plates, and faces (R10).
 
+## ADR-014: M13 Evaluation Harness, Sealing, and Cluster Bootstrap (2026-12-31)
+
+- **Group-disjoint splits:** `assign_group_disjoint_splits` (`src/signaltrace/eval/registry.py`) groups items by connected components over `(volunteer_id, device_id, site_id)` and enforces `verify_no_group_leakage` plus non-withdrawn consent records.
+- **Label sealing:** `seal_labels` and `unseal_labels` (`src/signaltrace/eval/sealing.py`) compute/verify SHA-256 over canonical JSON; a unit test enforces that no non-test source module outside `eval/sealing.py` reads `SealedLabels`.
+- **Cluster bootstrap & exports:** `cluster_bootstrap_ci` resamples by group (`volunteer_id` default) and `export_eval_outputs` writes `results.csv`, `metrics.csv`, `table.md`, `table.tex`, and `error_analysis.csv`.
+
 ## ADR-005: M4 Engine Framework, Caching, and Truth Isolation (2026-12-30)
 
 - **Engine interface & registry:** `Engine[ConfigT]` in `src/signaltrace/engines/base.py` requires `applicable()`, `run()`, semantic `version`, `supported_media`, `source_tags`, and a Pydantic `ConfigModel`. `EngineRegistry` allows registering new engines without modifying core code.

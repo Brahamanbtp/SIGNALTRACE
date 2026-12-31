@@ -7,11 +7,13 @@ from datetime import timedelta
 from pathlib import Path
 
 from signaltrace.audit.log import verify_audit_chain
-from signaltrace.core.schemas import Claim, ClaimType, MediaKind, Place, Role, TimeRange
+from signaltrace.core.schemas import Claim, ClaimType, MediaKind, Place, Role, TimeRange, TruthLabel
 from signaltrace.core.time import parse_utc_z, utc_now
 from signaltrace.engines.base import EngineInputs, EngineRegistry
 from signaltrace.engines.runner import EngineJobRunner
 from signaltrace.engines.sun.engine import SunShadowEngine
+from signaltrace.eval.registry import load_manifest_csv, register_dataset_items
+from signaltrace.eval.sealing import seal_labels, unseal_labels
 from signaltrace.intake.service import ingest_media
 from signaltrace.intake.validation import UnsupportedMediaError
 from signaltrace.policy.auth import Principal
@@ -89,6 +91,27 @@ def _build_parser() -> argparse.ArgumentParser:
         choices=[r.value for r in Role],
         help="Actor role.",
     )
+
+    eval_p = subparsers.add_parser("eval", help="Evaluation harness commands.")
+    eval_sub = eval_p.add_subparsers(dest="eval_command", required=True)
+
+    ev_reg = eval_sub.add_parser("register", help="Register dataset manifest CSV.")
+    ev_reg.add_argument("--manifest", type=Path, required=True, help="Manifest CSV path.")
+    ev_reg.add_argument("--db-url", default="sqlite:///data/signaltrace.db", help="Database URL.")
+
+    ev_seal = eval_sub.add_parser("seal", help="Seal truth labels JSON.")
+    ev_seal.add_argument("--labels", type=Path, required=True, help="Labels JSON path.")
+    ev_seal.add_argument("--dataset-version", default="v0.1", help="Dataset version.")
+    ev_seal.add_argument("--db-url", default="sqlite:///data/signaltrace.db", help="Database URL.")
+    ev_seal.add_argument("--actor", default="researcher-1", help="Actor identifier.")
+
+    ev_unseal = eval_sub.add_parser("unseal", help="Verify and unseal truth labels.")
+    ev_unseal.add_argument("--seal-id", required=True, help="SealedLabels record ID.")
+    ev_unseal.add_argument("--labels", type=Path, default=None, help="Optional labels JSON path.")
+    ev_unseal.add_argument(
+        "--db-url", default="sqlite:///data/signaltrace.db", help="Database URL."
+    )
+    ev_unseal.add_argument("--actor", default="researcher-1", help="Actor identifier.")
     return parser
 
 
@@ -206,6 +229,44 @@ def main(argv: list[str] | None = None) -> int:
                 session.commit()
             sys.stdout.write(text)
             return 0
+
+        if args.command == "eval":
+            import json
+
+            if args.eval_command == "register":
+                items = load_manifest_csv(args.manifest)
+                with sf() as session:
+                    register_dataset_items(session=session, items=items)
+                    session.commit()
+                sys.stdout.write(f"Registered {len(items)} dataset items.\n")
+                return 0
+            if args.eval_command == "seal":
+                raw = json.loads(args.labels.read_text(encoding="utf-8"))
+                labels = [TruthLabel.model_validate(x) for x in raw]
+                principal = Principal(actor=args.actor, role=Role.researcher)
+                with sf() as session:
+                    sealed = seal_labels(
+                        session=session,
+                        principal=principal,
+                        labels=labels,
+                        dataset_version=args.dataset_version,
+                        labels_path=args.labels,
+                    )
+                    session.commit()
+                sys.stdout.write(f"Sealed id={sealed.id} hash={sealed.seal_hash}\n")
+                return 0
+            if args.eval_command == "unseal":
+                principal = Principal(actor=args.actor, role=Role.researcher)
+                with sf() as session:
+                    unsealed = unseal_labels(
+                        session=session,
+                        principal=principal,
+                        seal_id=args.seal_id,
+                        labels_path=args.labels,
+                    )
+                    session.commit()
+                sys.stdout.write(f"Unsealed {len(unsealed)} truth labels.\n")
+                return 0
     finally:
         engine.dispose()
 
