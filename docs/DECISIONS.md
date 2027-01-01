@@ -139,6 +139,20 @@ This file records design decisions, dependency licences, and deviations from sug
 - **Version, config & cost tracking:** Every `BaselineResult` records `model_version`, `config_hash`, `cost_usd`, and maps outputs strictly to the four permitted `VerdictState`s (`supported`, `contradicted`, `inconclusive`, `abstain`).
 - **Explicit drop policy:** When external code, licences, API keys, or budget caps are unavailable/exceeded, wrappers return `status = "dropped"` with an explicit `drop_reason`.
 
+## ADR-016: M15 FastAPI Surface and Minimal React UI (2027-01-01)
+
+- **API:** Implemented all endpoints from `docs/ARCHITECTURE.md` section 7 in `src/signaltrace/api/app.py` with Bearer token auth, RBAC, and `PolicyGate` enforcement. Generated OpenAPI schema committed at `docs/openapi.json`.
+- **UI:** Minimal React + TypeScript (Vite) application in `ui/` with upload & claim declaration form, case view (evidence list, place/time summary, verdict panel), and Markdown/HTML report download.
+
+### Recorded Licences (M15)
+
+| Package | Version | Licence | Purpose |
+| --- | --- | --- | --- |
+| `fastapi` | 0.170.9 | MIT | HTTP API and OpenAPI schema generation |
+| `uvicorn` | 0.58.0 | BSD-3-Clause | ASGI server |
+| `python-multipart` | 0.0.37 | Apache-2.0 | Multipart file uploads |
+| `httpx` | 0.29.0 | BSD-3-Clause | FastAPI TestClient transport |
+
 ## ADR-005: M4 Engine Framework, Caching, and Truth Isolation (2026-12-30)
 
 - **Engine interface & registry:** `Engine[ConfigT]` in `src/signaltrace/engines/base.py` requires `applicable()`, `run()`, semantic `version`, `supported_media`, `source_tags`, and a Pydantic `ConfigModel`. `EngineRegistry` allows registering new engines without modifying core code.

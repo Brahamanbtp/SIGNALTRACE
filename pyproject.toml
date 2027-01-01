@@ -11,14 +11,18 @@ requires-python = ">=3.11"
 dependencies = [
     "alembic==1.20.1",
     "astral==3.2",
+    "fastapi==0.170.9",
     "h3==4.5.1",
+    "httpx==0.29.0",
     "imagehash==5.0.3",
     "numpy==2.6.0",
     "pillow==13.0.0",
     "pydantic==2.14.4",
+    "python-multipart==0.0.37",
     "pyyaml==6.0.5",
     "scipy==1.18.1",
     "sqlalchemy==2.1.10",
+    "uvicorn==0.58.0",
 ]
 
 [project.optional-dependencies]
@@ -45,6 +49,7 @@ select = ["E", "F", "I", "N", "W", "UP", "B", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/signaltrace/store/migrations/versions/*.py" = ["E501"]
+"src/signaltrace/api/*.py" = ["B008"]
 
 [tool.mypy]
 python_version = "3.11"
