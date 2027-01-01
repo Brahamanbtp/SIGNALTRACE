@@ -133,6 +133,12 @@ This file records design decisions, dependency licences, and deviations from sug
 - **Label sealing:** `seal_labels` and `unseal_labels` (`src/signaltrace/eval/sealing.py`) compute/verify SHA-256 over canonical JSON; a unit test enforces that no non-test source module outside `eval/sealing.py` reads `SealedLabels`.
 - **Cluster bootstrap & exports:** `cluster_bootstrap_ci` resamples by group (`volunteer_id` default) and `export_eval_outputs` writes `results.csv`, `metrics.csv`, `table.md`, `table.tex`, and `error_analysis.csv`.
 
+## ADR-015: M14 External Baselines (2027-01-01)
+
+- **Baseline wrappers:** Implemented `ExternalBaseline`, `BaselineRegistry`, `VlmVerifierBaseline` (`base.vlm_verifier`), `TimeModelBaseline` (`base.time_model`), and `AgentBaseline` (`base.agent`) under `src/signaltrace/eval/baselines/`.
+- **Version, config & cost tracking:** Every `BaselineResult` records `model_version`, `config_hash`, `cost_usd`, and maps outputs strictly to the four permitted `VerdictState`s (`supported`, `contradicted`, `inconclusive`, `abstain`).
+- **Explicit drop policy:** When external code, licences, API keys, or budget caps are unavailable/exceeded, wrappers return `status = "dropped"` with an explicit `drop_reason`.
+
 ## ADR-005: M4 Engine Framework, Caching, and Truth Isolation (2026-12-30)
 
 - **Engine interface & registry:** `Engine[ConfigT]` in `src/signaltrace/engines/base.py` requires `applicable()`, `run()`, semantic `version`, `supported_media`, `source_tags`, and a Pydantic `ConfigModel`. `EngineRegistry` allows registering new engines without modifying core code.
